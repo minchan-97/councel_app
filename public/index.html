@@ -327,7 +327,8 @@ body {
 .stage .face { height: calc(clamp(110px, 24vh, 220px) * .86); width: auto; }
 
 /* ── 따뜻한 방 무대 (2026-11-29): 벽·창문·벽난로(뒤) / 캐릭터(가운데) / 팔걸이·담요(앞) 세 겹 ── */
-.stage { height: clamp(170px, 32vh, 290px); border-radius: 0 0 22px 22px; }
+.stage { height: clamp(130px, 30vh, 290px); border-radius: 0 0 22px 22px; }
+.stage-toggle { display: none !important; }                 /* 장면 고정: 접기 버튼 없음 */
 .stage::before, .stage::after { display: none; }
 .stage .room, .stage .face {
   position: absolute; inset: 0; height: auto; width: auto; max-width: none; aspect-ratio: auto; animation: none;
@@ -717,9 +718,9 @@ input.addEventListener("input", () => {
 const layout = { typing: false, keyboard: false, userCompact: store.get("stageCompact", null) };
 function atBottom() { const l = $("#log"); return l.scrollHeight - l.scrollTop - l.clientHeight < 40; }
 function applyCompact() {
-  const shortScreen = innerHeight < 620;
-  const userPref = layout.userCompact === null ? shortScreen : layout.userCompact;
-  const compact = layout.typing || layout.keyboard || userPref;
+  // 2026-11-29: 방 장면은 늘 보이게 고정한다 (말할 때·키보드가 올라와도 접지 않는다).
+  // 키보드가 올라오면 화면 높이(vh)가 줄어 무대도 그만큼만 자연스럽게 작아진다.
+  const compact = false;
   if (document.body.classList.contains("compact") === compact) return;
   const stick = atBottom();
   document.body.classList.toggle("compact", compact);
