@@ -134,5 +134,12 @@
       body.draw(fill, stroke, inner) + cheeks + face + acc.draw(body.top) + `</svg>`;
   }
 
-  window.Character = { svg, normalize, BODIES, COLORS, ACCS, FACES, DEFAULT_LOOK };
+  // 몸 색 (방 무대에서 머리만 있는 캐릭터에 몸통을 그릴 때 같은 색을 쓰려고)
+  function palette(look) {
+    const l = normalize(look);
+    const fill = COLORS[l.color].fill;
+    return { fill, stroke: l.color === "white" ? "#C9D0E6" : shade(fill, -0.22), inner: l.color === "white" ? "#FFD3DF" : shade(fill, -0.1) };
+  }
+
+  window.Character = { svg, normalize, palette, BODIES, COLORS, ACCS, FACES, DEFAULT_LOOK };
 })();
