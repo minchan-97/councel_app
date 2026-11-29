@@ -67,6 +67,19 @@
         <ellipse cx="186" cy="138" rx="14" ry="24" fill="${c}" stroke="${s}" stroke-width="3" transform="rotate(-20 186 138)"/>
         <ellipse cx="110" cy="126" rx="74" ry="66" fill="${c}" stroke="${s}" stroke-width="3"/>`,
     },
+    ghost: {
+      // 학생이 그려 온 '유령' 시안: 둥근 머리 + 물결 치맛자락 + 작은 손에 든 등불
+      label: "유령", top: 34,
+      draw: (c, s) => `
+        <path d="M40 120 C40 62 72 28 110 28 C148 28 180 62 180 120 L180 178 Q168.3 196 156.7 178 Q145 162 133.3 178 Q121.7 196 110 178 Q98.3 162 86.7 178 Q75 196 63.3 178 Q51.7 162 40 178 Z"
+              fill="${c}" fill-opacity=".94" stroke="${s}" stroke-width="3" stroke-linejoin="round"/>
+        <ellipse cx="78" cy="62" rx="10" ry="16" fill="#FFFFFF" opacity=".55" transform="rotate(30 78 62)"/>
+        <path d="M178 136 q16 -2 20 10" fill="none" stroke="${s}" stroke-width="3" stroke-linecap="round"/>
+        <line x1="198" y1="146" x2="198" y2="154" stroke="${s}" stroke-width="2.5"/>
+        <circle cx="198" cy="168" r="20" fill="#FFE7A3" opacity=".35"/>
+        <circle cx="198" cy="168" r="12" fill="#FFE7A3" stroke="#E2B44C" stroke-width="2.5"/>
+        <path d="M198 162 q4 5 0 10 q-4 -5 0 -10z" fill="#F2A93B"/>`,
+    },
     jelly: {
       label: "젤리", top: 44,
       draw: (c, s) => `
