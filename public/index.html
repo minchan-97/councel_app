@@ -59,6 +59,7 @@ body {
   overscroll-behavior: none;
 }
 button, input, textarea { font: inherit; color: inherit; }
+
 [hidden] { display: none !important; }
 :focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
 
@@ -290,6 +291,40 @@ body.compact .mini-face { display: block; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* ── 겉모습 다듬기 (2026-11-29): 은은한 배경 빛, 떠 있는 카드, 유령은 둥실 ── */
+body {
+  background:
+    radial-gradient(120% 60% at 15% -10%, rgba(178, 160, 255, .28), transparent 60%),
+    radial-gradient(90% 50% at 100% 0%, rgba(140, 200, 255, .22), transparent 60%),
+    linear-gradient(180deg, #F4F2FF 0%, var(--bg) 55%);
+  background-attachment: fixed;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background:
+      radial-gradient(120% 60% at 15% -10%, rgba(120, 100, 220, .25), transparent 60%),
+      radial-gradient(90% 50% at 100% 0%, rgba(80, 140, 220, .18), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+}
+.appbar { background: color-mix(in srgb, var(--bg) 70%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.stage::before { /* 캐릭터 뒤 후광 */
+  content: ""; position: absolute; width: min(58vw, 240px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, .55) 0%, rgba(190, 175, 255, .25) 45%, transparent 70%);
+  filter: blur(6px);
+}
+#entry .hero { filter: drop-shadow(0 14px 22px rgba(79, 95, 168, .18)); }
+.msg.bot { border: 1px solid color-mix(in srgb, var(--line) 60%, transparent); box-shadow: 0 4px 14px rgba(40, 50, 100, .06); }
+.msg.me { background: linear-gradient(135deg, #DCE1FA, #E8DEFF); }
+@media (prefers-color-scheme: dark) { .msg.me { background: linear-gradient(135deg, #333D6B, #3F3670); } }
+.composer { background: color-mix(in srgb, var(--bg) 75%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.fab, .btn { background: linear-gradient(135deg, #5B6BC0, #7B62C9); box-shadow: 0 6px 16px rgba(91, 107, 192, .32); }
+@media (prefers-color-scheme: dark) { .fab, .btn { background: linear-gradient(135deg, #B8C3FF, #CDB8FF); box-shadow: none; } }
+.face.ghost, .hero.ghost { animation: floaty 3.6s ease-in-out infinite; }
+@keyframes floaty { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-10px) rotate(1.5deg); } }
+/* 캐릭터 무대: 키 큰 캐릭터(유령)도 치맛자락·등불이 잘리지 않게 무대 높이에 맞춘다 */
+.stage .face { height: calc(clamp(110px, 24vh, 220px) * .86); width: auto; }
 </style>
 </head>
 <body>
@@ -591,11 +626,15 @@ function setFace(emotion, animate = true, force = false) {
   if (!force && state.face === emotion && el.firstChild) return;
   state.face = emotion;
   el.innerHTML = Character.svg(state.look, emotion);
+  el.classList.toggle("ghost", state.look.body === "ghost");       // 유령은 둥실 떠다닌다
   $("#miniFace").innerHTML = Character.svg(state.look, emotion);
   el.setAttribute("aria-label", `${charName()} 표정: ${EMO_LABEL[emotion] || "기본"}`);
   if (animate) { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
 }
-function renderHero() { $("#hero").innerHTML = Character.svg(state.look, "happy"); }
+function renderHero() {
+  $("#hero").innerHTML = Character.svg(state.look, "happy");
+  $("#hero").classList.toggle("ghost", state.look.body === "ghost");
+}
 
 // ── 보내기
 const input = $("#input");
@@ -884,6 +923,7 @@ let studioEmo = 0;
 function renderStudioFace(animate) {
   const el = $("#studioFace");
   el.innerHTML = Character.svg(state.look, STUDIO_EMOS[studioEmo]);
+  el.classList.toggle("ghost", state.look.body === "ghost");
   if (animate) { el.classList.remove("swap"); void el.offsetWidth; el.classList.add("swap"); }
 }
 function setLook(patch) {
