@@ -5,7 +5,7 @@
 //   front : 팔걸이·담요·옆 탁자 — 캐릭터가 의자 '안에' 앉은 것처럼 보이게
 // 모두 직접 그린 도형이라 외부 이미지·저작권 그림이 없다.
 (function () {
-  const VB = 'viewBox="0 0 400 240" preserveAspectRatio="xMidYMax slice"';
+  const VB = 'viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice"';
   const open = (cls) => `<svg xmlns="http://www.w3.org/2000/svg" ${VB} class="${cls}" aria-hidden="true">`;
 
   function windowPart(rain) {
