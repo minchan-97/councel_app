@@ -325,6 +325,51 @@ body {
 @keyframes floaty { 0%,100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-10px) rotate(1.5deg); } }
 /* 캐릭터 무대: 키 큰 캐릭터(유령)도 치맛자락·등불이 잘리지 않게 무대 높이에 맞춘다 */
 .stage .face { height: calc(clamp(110px, 24vh, 220px) * .86); width: auto; }
+
+/* ── 따뜻한 방 무대 (2026-11-29): 벽·창문·벽난로(뒤) / 캐릭터(가운데) / 팔걸이·담요(앞) 세 겹 ── */
+.stage { height: clamp(170px, 32vh, 290px); border-radius: 0 0 22px 22px; }
+.stage::before, .stage::after { display: none; }
+.stage .room, .stage .face {
+  position: absolute; inset: 0; height: auto; width: auto; max-width: none; aspect-ratio: auto; animation: none;
+}
+.stage .face { z-index: 1; }
+.stage #roomFront { z-index: 2; pointer-events: none; }
+.stage .room svg, .stage .face svg { width: 100%; height: 100%; display: block; }
+.room-seat .sitter { transform-box: fill-box; transform-origin: 50% 100%; animation: breathe 4.5s ease-in-out infinite; }
+.face.ghost .sitter { animation: floaty 3.6s ease-in-out infinite; }
+.face.swap .sitter { animation: squish .38s ease; }
+.room-back .rd { stroke: rgba(205, 222, 255, .6); stroke-width: 1.2; stroke-linecap: round; animation: rainfall .8s linear infinite; }
+@keyframes rainfall { from { transform: translateY(-14px); } to { transform: translateY(86px); } }
+.room-back .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flick .45s ease-in-out infinite alternate; }
+.room-back .flame .f2 { transform-box: fill-box; transform-origin: 50% 100%; animation: flick .33s ease-in-out infinite alternate-reverse; }
+.room-back .fglow { animation: glowp 1.6s ease-in-out infinite alternate; }
+@keyframes flick { from { transform: scale(1, 1) skewX(-2deg); } to { transform: scale(.94, 1.08) skewX(2deg); } }
+@keyframes glowp { from { opacity: .12; } to { opacity: .24; } }
+.room-front .steam { animation: steam 3s ease-in-out infinite; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: .7; } 100% { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-color-scheme: dark) { .stage .room svg, .stage .face svg { filter: brightness(.8) saturate(.95); } }
+@media (prefers-reduced-motion: reduce) { .room-back .rd, .room-back .flame, .room-seat .sitter, .room-front .steam { animation: none; } }
+.amb { position: absolute; left: 10px; bottom: 10px; z-index: 3; display: flex; gap: 6px; }
+.amb-chip {
+  border: 0; border-radius: 999px; padding: 6px 11px; font-size: 13px; cursor: pointer; min-height: 32px;
+  background: rgba(255, 250, 242, .78); color: #5A3E2E; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgba(60, 30, 10, .12);
+}
+.amb-chip[aria-pressed="true"] { background: #7A4A2E; color: #FFF4E6; }
+.stage-toggle { z-index: 3; }
+.wish-cap {
+  position: absolute; left: 50%; transform: translateX(-50%); top: 10px; z-index: 4; max-width: 88%;
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px 9px 16px; border-radius: 18px;
+  background: rgba(40, 28, 22, .72); color: #FFF4E6; font-size: 16px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  animation: capin .4s ease;
+}
+.wish-cap button { border: 0; border-radius: 999px; padding: 4px 10px; background: rgba(255, 244, 230, .2); color: inherit; font-size: 13px; cursor: pointer; flex: none; }
+@keyframes capin { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.wish-in {
+  width: 100%; resize: none; border-radius: 16px; border: 1.5px solid var(--line); background: var(--surface);
+  padding: 12px 16px; font-size: 18px; line-height: 1.4;
+}
+.wish-in:focus { outline: none; border-color: var(--primary); }
 </style>
 </head>
 <body>
@@ -350,12 +395,19 @@ body {
       <div class="name" id="charName">포근이</div>
       <div class="tone" id="toneLabel"></div>
     </div>
+    <button class="icon-btn" id="openWish" aria-label="잠들기 전 듣고 싶은 말">
+      <svg viewBox="0 0 24 24"><path d="M20 15.3A8.5 8.5 0 0 1 8.7 4a8.5 8.5 0 1 0 11.3 11.3z"/></svg>
+    </button>
     <button class="icon-btn" id="openSettings" aria-label="설정 열기">
       <svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-1.7-1L15 3.5h-4L10.6 6a7 7 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7 7 0 0 0 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
     </button>
   </header>
   <div class="stage">
+    <div class="room" id="roomBack"></div>
     <div class="face" id="face" role="img" aria-label="캐릭터 표정"></div>
+    <div class="room" id="roomFront"></div>
+    <div class="amb" id="ambChips" role="group" aria-label="배경 소리"></div>
+    <div class="wish-cap" id="wishCap" hidden><span id="wishLine"></span><button id="wishStop" aria-label="그만 듣기">그만</button></div>
     <button class="stage-toggle" id="stageToggle" aria-label="캐릭터 작게 보기">
       <svg viewBox="0 0 24 24"><path d="M7.4 15.4 12 10.8l4.6 4.6L18 14l-6-6-6 6z"/></svg>
     </button>
@@ -418,6 +470,19 @@ body {
   <button class="text-btn danger" id="logoutBtn">나가기 (다른 코드로 입장)</button>
   <p class="fine">포근이는 학교에서 만든 AI예요. 나눈 이야기는 선생님이 볼 수 있어요.</p>
 </div>
+<div class="sheet" id="wishSheet" role="dialog" aria-modal="true" aria-labelledby="wishTitle" hidden>
+  <div class="handle"></div>
+  <h2 id="wishTitle">잠들기 전 듣고 싶은 말</h2>
+  <p class="fine" style="margin:0 4px 12px">듣고 싶은 말을 써 봐. <span class="cname">포근이</span>가 배경 소리 속에서 천천히 들려줄게.</p>
+  <textarea id="wishText" class="wish-in" maxlength="80" rows="2" placeholder="예: 나는 오늘도 잘했어"></textarea>
+  <div class="chips" id="wishExamples" style="margin-top:10px"></div>
+  <h3>어떻게 들려줄까</h3>
+  <div class="chips" id="wishModes"></div>
+  <h3>몇 번 들려줄까</h3>
+  <div class="chips" id="wishTimes"></div>
+  <button class="btn" id="wishPlay">들려줘</button>
+  <p class="fine">써 준 말은 대화처럼 선생님도 볼 수 있어. 마음이 많이 힘든 말이면 선생님께 알려 줄게.</p>
+</div>
 
 <!-- 꾸미기 -->
 <section id="studio" class="screen" hidden aria-labelledby="studioTitle">
@@ -473,6 +538,8 @@ body {
 <div class="snackbar" id="snack" role="status"></div>
 
 <script src="/character.js"></script>
+<script src="/room.js"></script>
+<script src="/ambience.js"></script>
 <script src="/voicefx.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -505,6 +572,8 @@ const state = {
   clipFx: store.get("clipFx", "orig"),
   useClips: store.get("useClips", true),
   face: "neutral",
+  amb: store.get("amb", "off"),                       // 배경 소리: fire | rain | off
+  wish: { mode: "same", times: 3 },
 };
 const NAME_RE = /^[가-힣A-Za-z0-9 ]{1,8}$/;
 // 받침에 따라 조사 고르기: josa("콩이","이야","야") → "콩이야"
@@ -608,6 +677,7 @@ function appendBubble(m) {
 }
 
 function renderLog() {
+  renderRoom();
   $("#log").innerHTML = "";
   if (state.history.length) {
     const d = new Date(state.history[0].at || Date.now());
@@ -625,7 +695,7 @@ function setFace(emotion, animate = true, force = false) {
   const el = $("#face");
   if (!force && state.face === emotion && el.firstChild) return;
   state.face = emotion;
-  el.innerHTML = Character.svg(state.look, emotion);
+  el.innerHTML = Room.seat(Character.svg(state.look, emotion), state.look);    // 따뜻한 방의 안락의자에 앉아서
   el.classList.toggle("ghost", state.look.body === "ghost");       // 유령은 둥실 떠다닌다
   $("#miniFace").innerHTML = Character.svg(state.look, emotion);
   el.setAttribute("aria-label", `${charName()} 표정: ${EMO_LABEL[emotion] || "기본"}`);
@@ -725,15 +795,19 @@ function renderTones() {
   });
 }
 
-function openSheet() {
-  $("#scrim").hidden = false; $("#sheet").hidden = false;
-  requestAnimationFrame(() => { $("#scrim").classList.add("open"); $("#sheet").classList.add("open"); });
+let sheetId = "sheet";                              // 지금 열린 바텀시트 (설정 / 듣고 싶은 말)
+function openSheet(id) {
+  sheetId = typeof id === "string" ? id : "sheet";
+  const sh = $("#" + sheetId);
+  $("#scrim").hidden = false; sh.hidden = false;
+  requestAnimationFrame(() => { $("#scrim").classList.add("open"); sh.classList.add("open"); });
   history.pushState({ sheet: true }, "");
 }
 function closeSheet(fromPop = false) {
-  if ($("#sheet").hidden) return;
-  $("#scrim").classList.remove("open"); $("#sheet").classList.remove("open");
-  setTimeout(() => { $("#scrim").hidden = true; $("#sheet").hidden = true; }, 260);
+  const sh = $("#" + sheetId);
+  if (sh.hidden) return;
+  $("#scrim").classList.remove("open"); sh.classList.remove("open");
+  setTimeout(() => { $("#scrim").hidden = true; sh.hidden = true; }, 260);
   if (!fromPop && history.state?.sheet) history.back();
 }
 $("#openSettings").addEventListener("click", openSheet);
@@ -1118,6 +1192,103 @@ $("#clearMemory").addEventListener("click", async () => {
   if (!confirm("포근이의 기억을 모두 지울까요? 대화 기록은 남아 있어요.")) return;
   try { await api("/api/memory", { code: state.code, action: "clear" }); loadMemory(); snack("기억을 모두 지웠어요."); }
   catch (err) { snack(err.message); }
+});
+
+
+// ── 따뜻한 방 + 배경 소리 (2026-11-29)
+const AMBS = [{ id: "fire", label: "🔥 난로" }, { id: "rain", label: "🌧 빗소리" }, { id: "off", label: "소리 끄기" }];
+function renderRoom() {
+  $("#roomBack").innerHTML = Room.back(state.amb);
+  $("#roomFront").innerHTML = Room.front();
+  const box = $("#ambChips"); box.innerHTML = "";
+  if (!Ambience.supported) return;
+  AMBS.forEach((a) => {
+    const b = document.createElement("button");
+    b.className = "amb-chip"; b.textContent = a.label; b.setAttribute("aria-pressed", String(state.amb === a.id));
+    b.addEventListener("click", (e) => { e.stopPropagation(); setAmb(a.id); });
+    box.appendChild(b);
+  });
+}
+let ambStarted = false;
+function setAmb(id) {
+  state.amb = id; store.set("amb", id);
+  ambStarted = Ambience.set(id) || ambStarted;
+  renderRoom();
+}
+// 폰은 화면을 한 번 눌러야 소리를 낼 수 있다 → 고른 소리가 있으면 첫 터치 때 시작
+addEventListener("pointerdown", () => {
+  if (!ambStarted && state.amb !== "off" && !$("#chat").hidden) ambStarted = Ambience.set(state.amb);
+}, { passive: true });
+// 앱을 내리면 소리도 멈추고, 돌아오면 다시
+document.addEventListener("visibilitychange", () => {
+  if (!ambStarted) return;
+  Ambience.set(document.hidden ? "off" : state.amb);
+});
+
+// ── 잠들기 전 듣고 싶은 말 (학생 아이디어 노트: '내가 듣고 싶은 말')
+const WISH_EXAMPLES = ["나는 오늘도 잘했어", "너는 혼자가 아니야", "내일은 더 괜찮을 거야", "나는 소중한 사람이야"];
+const WISH_MODES = [{ id: "same", label: "내 말 그대로" }, { id: "similar", label: "비슷한 말로 바꿔서" }];
+const WISH_TIMES = [{ id: 3, label: "3번" }, { id: 5, label: "5번" }, { id: 7, label: "7번" }];
+let wishRun = 0;                                      // 재생 회차 (그만 누르면 바뀜)
+function renderWish() {
+  chipRow("#wishExamples", WISH_EXAMPLES.map((t) => ({ id: t, label: t })), () => false, (t) => { $("#wishText").value = t; });
+  chipRow("#wishModes", WISH_MODES, (id) => id === state.wish.mode, (id) => { state.wish.mode = id; renderWish(); });
+  chipRow("#wishTimes", WISH_TIMES, (id) => id === state.wish.times, (id) => { state.wish.times = id; renderWish(); });
+}
+$("#openWish").addEventListener("click", () => { renderWish(); openSheet("wishSheet"); setTimeout(() => $("#wishText").focus(), 300); });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// 끝날 때까지 기다리며 말하기 (차분하게, 조금 느리게)
+async function speakWait(text) {
+  if (state.voice.engine === "ai" && state.tts.available) {
+    try { stopSpeaking(); await speakAI(text, { calm: true }); return; } catch (err) { /* 기기 목소리로 */ }
+  }
+  if (!canSpeak) { await sleep(2600); return; }
+  const say = cleanForSpeech(text);
+  await new Promise((resolve) => {
+    const u = new SpeechSynthesisUtterance(say);
+    u.lang = "ko-KR";
+    const vs = koVoices();
+    u.voice = vs.find((v) => v.name === state.voice.name) || vs[0] || null;
+    u.pitch = state.voice.pitch; u.rate = Math.max(0.6, state.voice.rate * 0.88);
+    u.onend = resolve; u.onerror = resolve;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    setTimeout(resolve, 15000);                       // 끝 신호가 안 와도 멈추지 않게
+  });
+}
+function stopWish() {
+  wishRun++; stopSpeaking(); Ambience.duck(false);
+  $("#wishCap").hidden = true; setFace("neutral");
+}
+$("#wishStop").addEventListener("click", (e) => { e.stopPropagation(); stopWish(); });
+$("#wishPlay").addEventListener("click", async () => {
+  const text = $("#wishText").value.trim();
+  if (!text) { snack("듣고 싶은 말을 써 줘."); return; }
+  const btn = $("#wishPlay"); btn.disabled = true;
+  let r;
+  try {
+    r = await api("/api/affirm", { code: state.code, text, mode: state.wish.mode, persona: { ...state.persona, body: state.look.body } });
+  } catch (err) { snack(err.message); btn.disabled = false; return; }
+  btn.disabled = false; closeSheet();
+  if (r.crisis) {                                    // 위기 신호: 대화창에 도움 안내를 남긴다
+    const m = { role: "assistant", content: r.text, emotion: r.emotion, crisis: true, at: new Date().toISOString() };
+    state.history.push(m); store.set("history", state.history); appendBubble(m); setFace(r.emotion || "concern");
+    return;
+  }
+  if (r.changed) snack("더 다정한 말로 바꿔서 들려줄게.");
+  if (!ambStarted && state.amb === "off" && Ambience.supported) setAmb("rain");   // 소리가 꺼져 있으면 조용한 비를 깔아 준다
+  const run = ++wishRun, lines = r.lines || [text];
+  const seq = Array.from({ length: state.wish.times }, (_, i) => lines[i % lines.length]);
+  if (document.body.classList.contains("compact")) { layout.userCompact = false; store.set("stageCompact", false); applyCompact(); }
+  for (let i = 0; i < seq.length && run === wishRun; i++) {
+    $("#wishLine").textContent = seq[i]; $("#wishCap").hidden = false;
+    setFace(i % 2 ? "happy" : "calm");
+    Ambience.duck(true);
+    await speakWait(seq[i]);
+    Ambience.duck(false);
+    if (run !== wishRun) return;
+    await sleep(1600);
+  }
+  if (run === wishRun) { $("#wishCap").hidden = true; setFace("calm"); }
 });
 
 // ── 시작
