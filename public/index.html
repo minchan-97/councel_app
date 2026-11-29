@@ -53,6 +53,10 @@
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
+/* 페이지 자체는 움직이지 않게 고정 (아이폰 키보드가 화면을 밀어 올리지 못하게) */
+html, body { position: fixed; inset: 0; width: 100%; overflow: hidden; }
+#chat.screen { height: var(--app-h, 100%); }
+#entry { overflow-y: auto; }
 body {
   background: var(--bg); color: var(--ink); font-family: var(--font);
   font-size: 17px; line-height: 1.55; -webkit-tap-highlight-color: transparent;
@@ -327,7 +331,7 @@ body {
 .stage .face { height: calc(clamp(110px, 24vh, 220px) * .86); width: auto; }
 
 /* ── 따뜻한 방 무대 (2026-11-29): 벽·창문·벽난로(뒤) / 캐릭터(가운데) / 팔걸이·담요(앞) 세 겹 ── */
-.stage { height: clamp(130px, 30vh, 290px); border-radius: 0 0 22px 22px; }
+.stage { height: clamp(110px, calc(var(--app-h, 100vh) * .3), 290px); border-radius: 0 0 22px 22px; }
 .stage-toggle { display: none !important; }                 /* 장면 고정: 접기 버튼 없음 */
 .stage::before, .stage::after { display: none; }
 .stage .room, .stage .face {
@@ -733,12 +737,21 @@ input.addEventListener("blur", () => setTimeout(() => { layout.typing = false; a
 // 키보드 감지: 지금까지 본 가장 큰 화면 높이보다 많이 줄면 키보드가 올라온 것으로 본다
 let tallest = innerHeight;
 function viewportChanged() {
-  const h = window.visualViewport ? visualViewport.height : innerHeight;
+  const vv = window.visualViewport;
+  const h = vv ? vv.height : innerHeight;
   tallest = Math.max(tallest, h);
   layout.keyboard = h < tallest * 0.75;
+  // 아이폰은 키보드가 올라오면 화면 크기를 줄이지 않고 페이지 전체를 위로 밀어 올린다 → 상단바·방 장면이 화면 밖으로 사라졌다.
+  // 보이는 영역(visualViewport) 높이에 채팅 화면을 맞추고, 페이지가 밀린 만큼 되돌려 장면을 화면 안에 붙잡아 둔다.
+  document.documentElement.style.setProperty("--app-h", h + "px");
+  const chat = $("#chat");
+  if (chat) chat.style.transform = vv && vv.offsetTop ? `translateY(${vv.offsetTop}px)` : "";
   applyCompact();
+  if (layout.keyboard && atBottom()) $("#log").scrollTop = $("#log").scrollHeight;
 }
 window.visualViewport?.addEventListener("resize", viewportChanged);
+window.visualViewport?.addEventListener("scroll", viewportChanged);
+viewportChanged();
 addEventListener("resize", viewportChanged);
 addEventListener("orientationchange", () => { tallest = 0; setTimeout(viewportChanged, 300); });
 $("#stageToggle").addEventListener("click", () => { layout.userCompact = true; store.set("stageCompact", true); applyCompact(); });
