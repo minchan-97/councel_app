@@ -83,19 +83,32 @@
     </svg>`;
   }
 
-  // 머리만 있는 캐릭터(토끼·고양이·곰): 머리를 조금 작게 올리고, 같은 색 몸통·앞발을 그려 의자에 앉힌다.
+  // 머리만 있는 캐릭터(토끼·고양이·곰): 머리를 조금 작게 올리고, 같은 색 몸통 위에 담요를 둘러 앉힌다.
+  // 담요가 목과 몸이 만나는 곳을 덮어서 이음매가 보이지 않고, 앞발이 담요 끝을 꼭 쥐고 있다.
   // 구름·유령·젤리·병아리는 몸 전체가 한 덩어리라 그대로 앉힌다.
   const HEAD_ONLY = { bunny: 1, cat: 1, bear: 1 };
-  function torso(p, body) {
+  function behind(p, body) {                      // 머리 뒤: 꼬리·몸통
     const tail = body === "cat"
-      ? `<path d="M236 196 q34 -4 30 -34 q-2 -10 -8 -6" fill="none" stroke="${p.stroke}" stroke-width="9" stroke-linecap="round"/>
-         <path d="M236 196 q34 -4 30 -34 q-2 -10 -8 -6" fill="none" stroke="${p.fill}" stroke-width="5" stroke-linecap="round"/>`
-      : body === "bunny" ? `<circle cx="244" cy="190" r="10" fill="${p.fill}" stroke="${p.stroke}" stroke-width="2.5"/>` : "";
-    return `${tail}
-      <ellipse cx="200" cy="178" rx="44" ry="34" fill="${p.fill}" stroke="${p.stroke}" stroke-width="3"/>
-      <ellipse cx="200" cy="184" rx="24" ry="20" fill="${p.inner}" opacity=".45"/>
-      <ellipse cx="174" cy="182" rx="11" ry="15" fill="${p.fill}" stroke="${p.stroke}" stroke-width="2.5" transform="rotate(-18 174 182)"/>
-      <ellipse cx="226" cy="182" rx="11" ry="15" fill="${p.fill}" stroke="${p.stroke}" stroke-width="2.5" transform="rotate(18 226 182)"/>`;
+      ? `<path d="M240 198 q34 -4 30 -34 q-2 -10 -8 -6" fill="none" stroke="${p.stroke}" stroke-width="9" stroke-linecap="round"/>
+         <path d="M240 198 q34 -4 30 -34 q-2 -10 -8 -6" fill="none" stroke="${p.fill}" stroke-width="5" stroke-linecap="round"/>`
+      : body === "bunny" ? `<circle cx="248" cy="192" r="10" fill="${p.fill}" stroke="${p.stroke}" stroke-width="2.5"/>` : "";
+    return `${tail}<ellipse cx="200" cy="178" rx="44" ry="34" fill="${p.fill}" stroke="${p.stroke}" stroke-width="3"/>`;
+  }
+  function wrap(p) {                              // 머리 앞: 어깨에 두른 니트 담요 + 담요를 쥔 앞발
+    const knit = Array.from({ length: 6 }, (_, i) => {
+      const y = 160 + i * 7;
+      return `<path d="M${152 + i} ${y} q6 4 12 0 q6 4 12 0 q6 4 12 0 q6 4 12 0 q6 4 12 0 q6 4 12 0 q6 4 12 0 q6 4 12 0" stroke="#E6D2B5" stroke-width="1.6" fill="none"/>`;
+    }).join("");
+    return `
+      <path d="M146 204 C140 176 146 152 166 144 C178 140 188 146 200 146 C212 146 222 140 234 144 C254 152 260 176 254 204 Z"
+            fill="#F4E7D3" stroke="#E2CDB0" stroke-width="2.5" stroke-linejoin="round"/>
+      <clipPath id="knitclip"><path d="M146 204 C140 176 146 152 166 144 C178 140 188 146 200 146 C212 146 222 140 234 144 C254 152 260 176 254 204 Z"/></clipPath>
+      <g clip-path="url(#knitclip)">${knit}</g>
+      <path d="M166 146 C176 152 188 154 200 154 C212 154 224 152 234 146" stroke="#E2CDB0" stroke-width="2" fill="none"/>
+      <path d="M200 154 C196 170 192 186 190 204" stroke="#E2CDB0" stroke-width="2" fill="none"/>
+      <ellipse cx="186" cy="166" rx="9" ry="8" fill="${p.fill}" stroke="${p.stroke}" stroke-width="2.5"/>
+      <ellipse cx="212" cy="168" rx="9" ry="8" fill="${p.fill}" stroke="${p.stroke}" stroke-width="2.5"/>
+      <path d="M182 164 v4 M186 163 v5 M190 164 v4 M208 166 v4 M212 165 v5 M216 166 v4" stroke="${p.stroke}" stroke-width="1.4" stroke-linecap="round"/>`;
   }
 
   // 캐릭터(220×200)를 의자 위에: 폭 150, 엉덩이가 방석(y≈196)에 닿게
@@ -103,7 +116,8 @@
     const body = look && look.body;
     if (HEAD_ONLY[body] && window.Character && Character.palette) {
       const head = String(characterSvg).replace("<svg ", '<svg x="138" y="40" width="124" height="113" ');
-      return open("room-seat") + `<g class="sitter">${torso(Character.palette(look), body)}${head}</g></svg>`;
+      const p = Character.palette(look);
+      return open("room-seat") + `<g class="sitter">${behind(p, body)}${head}${wrap(p)}</g></svg>`;
     }
     const inner = String(characterSvg).replace("<svg ", '<svg x="125" y="66" width="150" height="136" ');
     return open("room-seat") + `<g class="sitter">${inner}</g></svg>`;
